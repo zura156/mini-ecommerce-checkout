@@ -1,0 +1,52 @@
+.line {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'image about total'
+    'image controls controls';
+  gap: var(--space-3) var(--space-4);
+
+  @media (min-width: 40rem) {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    column-gap: var(--space-5);
+  }
+}
+
+img {
+  grid-area: image;
+  border-radius: var(--radius-picture);
+}
+
+.about {
+  grid-area: about;
+
+  p {
+    color: var(--ink-soft);
+  }
+
+  strong {
+    margin-left: var(--space-2);
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
+.controls {
+  display: flex;
+  grid-area: controls;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  gap: var(--space-1) var(--space-4);
+}
+
+.line-total {
+  grid-area: total;
+  font-size: var(--text-large);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+app-line-issue {
+  margin-top: var(--space-4);
+}

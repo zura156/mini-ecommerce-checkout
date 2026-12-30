@@ -1,0 +1,63 @@
+@if (isMissing()) {
+  <div class="empty-state">
+    <h1>We cannot find this order</h1>
+    <p>Check that the address is complete. Order links are long and easy to cut off.</p>
+    <a class="button" routerLink="/">Browse products</a>
+  </div>
+} @else if (order.error()) {
+  <app-load-error title="Your order could not be loaded" (retry)="order.reload()" />
+} @else if (order.value(); as order) {
+  <div class="headline" [class.is-cancelled]="order.status === 'CANCELLED'">
+    <h1>{{ order.status === 'CANCELLED' ? 'Order cancelled' : 'Thank you, your order is in' }}</h1>
+    <p>
+      Order {{ order.id }}, placed on {{ order.createdAt | date: "MMMM d, y 'at' h:mm a" }}.
+      @if (order.status !== 'CANCELLED') {
+        Save this page's address to check on it later.
+      }
+    </p>
+  </div>
+
+  <div class="split">
+    <div class="sections">
+      <section aria-labelledby="status-title">
+        <h2 id="status-title">Status</h2>
+        <app-order-status aria-live="polite" [status]="order.status" />
+        <div role="alert">
+          @if (cancelProblem(); as problem) {
+            <p class="notice">{{ problem }}</p>
+          }
+        </div>
+        @if (canCancel()) {
+          <app-cancel-order [isBusy]="isCancelling()" (confirmed)="cancel()" />
+        }
+      </section>
+
+      <section aria-labelledby="customer-title">
+        <h2 id="customer-title">Delivery</h2>
+        <address>
+          <span>{{ order.customer.name }}</span>
+          <span class="multiline">{{ order.customer.address }}</span>
+          <span>{{ order.customer.email }}</span>
+        </address>
+      </section>
+    </div>
+
+    <section class="summary" aria-labelledby="items-title">
+      <h2 id="items-title">What you ordered</h2>
+      <ul>
+        @for (item of order.items; track item.productId) {
+          <li>
+            <div>
+              <p>{{ item.name }}</p>
+              <p class="unit">{{ item.quantity }} x {{ item.unitPriceCents | money }}</p>
+            </div>
+            <p>{{ item.lineTotalCents | money }}</p>
+          </li>
+        }
+      </ul>
+      <app-order-totals [totals]="order" />
+    </section>
+  </div>
+} @else {
+  <p role="status">Loading your order</p>
+}

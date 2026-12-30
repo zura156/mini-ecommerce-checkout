@@ -1,0 +1,28 @@
+<div class="stepper" role="group" [attr.aria-label]="'Quantity of ' + productName()">
+  <button
+    type="button"
+    aria-label="Decrease quantity"
+    [disabled]="value() <= 1"
+    (click)="change(value() - 1)"
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+  </button>
+  <input
+    #field
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    aria-label="Quantity"
+    maxlength="3"
+    [value]="value()"
+    (change)="commit(field)"
+  />
+  <button
+    type="button"
+    aria-label="Increase quantity"
+    [disabled]="value() >= max()"
+    (click)="change(value() + 1)"
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
+  </button>
+</div>

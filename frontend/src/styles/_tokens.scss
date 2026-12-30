@@ -1,0 +1,38 @@
+:root {
+  /* White page, black text and one blue for everything that can be used. The pictures bring the
+     colour. Sky is the paper of the opening picture and returns once, on the finished order. */
+  --page: #ffffff;
+  --ink: #000000;
+  --ink-soft: #595959;
+  --line: #dcdce0;
+  --mist: #f3f4f6;
+  --cobalt: #1f3fc4;
+  --cobalt-dark: #152c8c;
+  --cobalt-tint: #e8ecfb;
+  --sky: #9accfa;
+  --alert: #a8261a;
+  --alert-tint: #fdecea;
+
+  --font: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.25rem;
+  --text-title: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  --text-hero: clamp(2.5rem, 1.2rem + 4.4vw, 5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --space-7: 4rem;
+  --space-8: 6rem;
+
+  --radius-picture: 4px;
+  --radius-field: 8px;
+  --radius-panel: 12px;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --page-width: 84rem;
+}

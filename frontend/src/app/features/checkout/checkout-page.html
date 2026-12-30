@@ -1,0 +1,96 @@
+<h1 #heading tabindex="-1">Checkout</h1>
+
+@if (cart.isEmpty() && !isSubmitting()) {
+  <div class="empty-state">
+    <p>Your cart is empty, so there is nothing to order yet.</p>
+    <a class="button" routerLink="/">Browse products</a>
+  </div>
+} @else if (pricing.quote(); as quote) {
+  <form class="split" [formRoot]="customerForm">
+    <fieldset>
+      <legend>Where should we send it?</legend>
+
+      <div>
+        <label for="name">Full name</label>
+        <input
+          id="name"
+          class="text-input"
+          type="text"
+          autocomplete="name"
+          aria-describedby="name-error"
+          [attr.aria-invalid]="customerForm.name().touched() && customerForm.name().invalid()"
+          [formField]="customerForm.name"
+        />
+        <app-field-error id="name-error" [field]="customerForm.name" />
+      </div>
+
+      <div>
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          class="text-input"
+          type="email"
+          autocomplete="email"
+          aria-describedby="email-error"
+          [attr.aria-invalid]="customerForm.email().touched() && customerForm.email().invalid()"
+          [formField]="customerForm.email"
+        />
+        <app-field-error id="email-error" [field]="customerForm.email" />
+      </div>
+
+      <div>
+        <label for="address">Delivery address</label>
+        <textarea
+          id="address"
+          class="text-input"
+          rows="4"
+          autocomplete="street-address"
+          aria-describedby="address-error"
+          [attr.aria-invalid]="customerForm.address().touched() && customerForm.address().invalid()"
+          [formField]="customerForm.address"
+        ></textarea>
+        <app-field-error id="address-error" [field]="customerForm.address" />
+      </div>
+    </fieldset>
+
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Your order</h2>
+      <app-checkout-summary
+        [quote]="quote"
+        [class.is-refreshing]="pricing.isLoading()"
+        (issueFixed)="heading.focus()"
+      />
+
+      <div role="alert">
+        @if (notice(); as notice) {
+          <div class="notice">
+            <p>
+              <strong>{{ notice.title }}</strong>
+            </p>
+            @for (detail of notice.details; track $index) {
+              <p>{{ detail }}</p>
+            }
+            @if (notice.orderId; as orderId) {
+              <a [routerLink]="['/orders', orderId]">View that order</a>
+            }
+          </div>
+        }
+        @if (pricing.hasFailed()) {
+          <div class="notice">
+            <p>The prices could not be updated.</p>
+            <button type="button" class="text-button" (click)="pricing.refresh()">Try again</button>
+          </div>
+        }
+      </div>
+
+      <button type="submit" class="button" [disabled]="isSubmitting() || !pricing.canCheckout()">
+        {{ isSubmitting() ? 'Placing order' : 'Place order' }}
+      </button>
+      <a class="back" routerLink="/cart">Change the cart</a>
+    </section>
+  </form>
+} @else if (pricing.hasFailed()) {
+  <app-load-error title="Your order could not be loaded" (retry)="pricing.refresh()" />
+} @else {
+  <p role="status">Loading your order</p>
+}

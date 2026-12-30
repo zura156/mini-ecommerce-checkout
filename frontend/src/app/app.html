@@ -1,0 +1,27 @@
+<a class="skip-link" href="#main" (click)="skipToContent($event)">Skip to content</a>
+
+<header>
+  <div class="bar">
+    <a class="wordmark" routerLink="/">Ledge</a>
+    <nav aria-label="Main">
+      <a class="cart-link" routerLink="/cart">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 8h14l1 12.5H4zM8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" />
+        </svg>
+        Cart
+        <span class="cart-count" aria-hidden="true">{{ cart.count() }}</span>
+      </a>
+      <span class="visually-hidden" role="status">
+        {{ cart.count() === 1 ? '1 item' : cart.count() + ' items' }} in your cart
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main #main id="main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer>
+  <p>Ledge is a demo shop. No payment is taken and nothing is shipped.</p>
+</footer>

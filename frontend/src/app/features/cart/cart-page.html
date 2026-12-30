@@ -1,0 +1,59 @@
+<h1 #heading tabindex="-1">Your cart</h1>
+
+@if (cart.isEmpty()) {
+  <div class="empty-state">
+    <p>Nothing in here yet. Add a product and it will show up here.</p>
+    <a class="button" routerLink="/">Browse products</a>
+  </div>
+} @else if (pricing.quote(); as quote) {
+  <div class="split">
+    <ul aria-label="Products in your cart">
+      @for (line of lines(); track line.item.productId) {
+        <li>
+          <app-cart-line
+            [item]="line.item"
+            [quoted]="line.quoted"
+            [isRefreshing]="pricing.isLoading()"
+            (focusLost)="heading.focus()"
+          />
+        </li>
+      }
+    </ul>
+
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Summary</h2>
+      <app-order-totals [totals]="quote" [class.is-refreshing]="pricing.isLoading()" />
+
+      @if (missingForFreeShipping() > 0) {
+        <div>
+          <progress
+            aria-hidden="true"
+            [value]="quote.subtotalCents"
+            [max]="quote.freeShippingThresholdCents"
+          ></progress>
+          <p class="hint">Add {{ missingForFreeShipping() | money }} more for free shipping.</p>
+        </div>
+      }
+
+      @if (pricing.canCheckout()) {
+        <a class="button" routerLink="/checkout">Go to checkout</a>
+      } @else {
+        <button type="button" class="button" disabled>Go to checkout</button>
+        @if (pricing.hasFailed()) {
+          <div class="notice" role="alert">
+            <p>The prices could not be updated.</p>
+            <button type="button" class="text-button" (click)="pricing.refresh()">Try again</button>
+          </div>
+        } @else if (!pricing.isLoading()) {
+          <p class="hint">Fix the marked products to continue.</p>
+        }
+      }
+    </section>
+  </div>
+} @else if (pricing.hasFailed()) {
+  <app-load-error title="Your cart could not be loaded" (retry)="pricing.refresh()">
+    <button type="button" class="text-button" (click)="cart.clear()">Empty the cart instead</button>
+  </app-load-error>
+} @else {
+  <p role="status">Loading your cart</p>
+}

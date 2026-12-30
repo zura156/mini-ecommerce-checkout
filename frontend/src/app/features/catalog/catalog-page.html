@@ -1,0 +1,76 @@
+@if (page() === 1) {
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 47.99rem)" srcset="images/hero-tall.webp" />
+      <img src="images/hero.webp" alt="" fetchpriority="high" />
+    </picture>
+    <div class="pitch">
+      <h1>Everyday objects worth looking at</h1>
+      <p>Lamps, mugs, keyboards and other good company for your desk and home.</p>
+    </div>
+  </section>
+}
+
+<div class="toolbar">
+  @if (page() === 1) {
+    <h2>All products</h2>
+  } @else {
+    <h1>All products</h1>
+  }
+  <form role="search" (submit)="$event.preventDefault(); applySearch(searchText())">
+    <label class="visually-hidden" for="search">Search products</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </svg>
+    <input
+      id="search"
+      class="text-input"
+      type="search"
+      placeholder="Search products"
+      autocomplete="off"
+      [maxLength]="maxSearchLength"
+      [value]="searchText()"
+      (input)="onSearchInput($any($event.target).value)"
+    />
+  </form>
+</div>
+
+@if (products.error()) {
+  <app-load-error title="The products could not be loaded" (retry)="products.reload()" />
+} @else if (result(); as result) {
+  <p class="result-count" role="status">
+    {{ result.totalItems === 1 ? '1 product' : result.totalItems + ' products' }}
+  </p>
+
+  @if (result.items.length > 0) {
+    <ul class="grid" [class.is-refreshing]="products.isLoading()">
+      @for (product of result.items; track product.id) {
+        <li><app-product-card [product]="product" /></li>
+      }
+    </ul>
+    @if (pageCount() > 1) {
+      <app-pagination [page]="result.page" [pageCount]="pageCount()" />
+    }
+  } @else if (result.totalItems > 0) {
+    <div class="empty-state">
+      <h2>This page of the catalog is empty</h2>
+      <a class="button" routerLink="/" [queryParams]="{ page: null }" queryParamsHandling="merge">
+        Go to the first page
+      </a>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h2>No product matches your search</h2>
+      <p>Try a shorter or more general word, such as "lamp" or "coffee".</p>
+      <a class="button" routerLink="/">Show all products</a>
+    </div>
+  }
+} @else {
+  <p class="result-count" role="status">Loading products</p>
+  <div class="grid" aria-hidden="true">
+    @for (placeholder of placeholders; track placeholder) {
+      <div class="placeholder"></div>
+    }
+  </div>
+}

@@ -1,0 +1,137 @@
+.hero {
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  background: var(--sky);
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 6;
+    object-fit: cover;
+  }
+
+  @media (min-width: 48rem) {
+    img {
+      height: clamp(24rem, 43vw, 42rem);
+      aspect-ratio: auto;
+      object-position: 100% 70%;
+    }
+  }
+}
+
+.pitch {
+  position: absolute;
+  inset: 0;
+  max-width: calc(var(--page-width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-6) var(--gutter);
+
+  h1 {
+    max-width: 9ch;
+    font-size: var(--text-hero);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-wrap: wrap;
+  }
+
+  p {
+    max-width: 30ch;
+    margin-top: var(--space-5);
+    font-size: clamp(1rem, 0.8rem + 0.7vw, 1.375rem);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 47.99rem) {
+    h1 {
+      max-width: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+
+  h1,
+  h2 {
+    font-size: var(--text-title);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+}
+
+form {
+  position: relative;
+  flex: 0 1 22rem;
+
+  svg {
+    position: absolute;
+    top: 0.875rem;
+    left: 1rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .text-input {
+    padding-left: 2.875rem;
+    border-radius: 1.5rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    flex-basis: 100%;
+  }
+}
+
+.result-count {
+  color: var(--ink-soft);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* No row gap: the subgrids below would take it over. The cards end with their own space. */
+  gap: 0 var(--space-4);
+  margin-top: var(--space-5);
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+
+  @media (min-width: 68rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Name, description and button of neighbouring products line up, however long their texts are. */
+li {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+}
+
+.placeholder {
+  aspect-ratio: 4 / 5;
+  margin-bottom: 8rem;
+  border-radius: var(--radius-picture);
+  background: var(--mist);
+}
+
+app-pagination {
+  margin-top: var(--space-4);
+}

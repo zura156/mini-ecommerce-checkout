@@ -1,0 +1,27 @@
+<article [class.is-sold-out]="product().stock === 0">
+  <div class="picture">
+    <img [src]="product().imageUrl" alt="" width="900" height="1125" loading="lazy" />
+    @if (availability(); as availability) {
+      <span class="badge">{{ availability }}</span>
+    }
+  </div>
+  <div class="title">
+    <h3>{{ product().name }}</h3>
+    <p>{{ product().priceCents | money }}</p>
+  </div>
+  <p class="description">{{ product().description }}</p>
+  <div class="action">
+    <button
+      type="button"
+      class="button button--secondary"
+      [disabled]="blockedReason() !== null"
+      (click)="cart.add(product())"
+    >
+      {{ blockedReason() ?? 'Add to cart'
+      }}<span class="visually-hidden">, {{ product().name }}</span>
+    </button>
+    @if (inCart() > 0) {
+      <p>{{ inCart() }} in cart</p>
+    }
+  </div>
+</article>

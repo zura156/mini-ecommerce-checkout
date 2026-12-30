@@ -1,0 +1,38 @@
+<div class="line">
+  @if (product(); as product) {
+    <img [src]="product.imageUrl" alt="" width="900" height="1125" />
+    <div class="about">
+      <h2>{{ product.name }}</h2>
+      <p>
+        {{ product.priceCents | money }} each
+        @if (availability(); as availability) {
+          <strong>{{ availability }}</strong>
+        }
+      </p>
+    </div>
+    <div class="controls">
+      <app-quantity-stepper
+        [value]="item().quantity"
+        [max]="maxQuantity()"
+        [productName]="product.name"
+        (valueChange)="cart.setQuantity(product.id, $event, product.stock)"
+      />
+      <button type="button" class="text-button" (click)="remove()">
+        Remove<span class="visually-hidden"> {{ product.name }}</span>
+      </button>
+    </div>
+    <p class="line-total" [class.is-refreshing]="isRefreshing()">
+      {{ quoted()?.lineTotalCents ?? 0 | money }}
+    </p>
+  } @else if (quoted()) {
+    <h2 class="about">Unavailable product</h2>
+  } @else {
+    <p class="about">Loading product</p>
+  }
+</div>
+
+@if (quoted(); as quoted) {
+  @if (quoted.issue) {
+    <app-line-issue [line]="quoted" (fixed)="focusLost.emit()" />
+  }
+}

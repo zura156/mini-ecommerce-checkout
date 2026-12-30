@@ -1,0 +1,119 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--cobalt);
+  color: var(--page);
+  font: 600 var(--text-body) / 1.2 var(--font);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cobalt-dark);
+  }
+
+  &:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+}
+
+.button--secondary {
+  min-height: 2.75rem;
+  background: var(--cobalt-tint);
+  color: var(--cobalt-dark);
+
+  &:hover {
+    background: var(--cobalt);
+    color: var(--page);
+  }
+}
+
+.text-button {
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.text-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid #85858c;
+  border-radius: var(--radius-field);
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+
+  &:focus-visible {
+    border-color: var(--cobalt);
+    outline-width: 2px;
+    outline-offset: 0;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--alert);
+    outline-color: var(--alert);
+  }
+}
+
+/* The box with the amounts, next to the thing they belong to. */
+.summary {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--mist);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--alert-tint);
+  color: var(--alert);
+}
+
+/* Two columns with a narrower one that stays in view: used by the cart and the checkout. */
+.split {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6) var(--space-7);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+
+    > :last-child {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+}
+
+/* Nothing to show here: what happened and the way out. */
+.empty-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-5) var(--space-7);
+}
+
+/* Values from before the last change, while the server prepares the new ones. */
+.is-refreshing {
+  opacity: 0.55;
+}
