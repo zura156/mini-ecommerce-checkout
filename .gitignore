@@ -18,3 +18,7 @@ coverage/
 
 # packaged submission
 *.zip
+
+# browser test results
+test-results/
+playwright-report/
