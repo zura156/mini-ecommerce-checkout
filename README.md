@@ -1,6 +1,14 @@
 # Mini E-commerce Checkout
 
-A small full-stack shop: browse a catalog, fill a cart, place an order.
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
+A small full-stack shop: browse a catalog, fill a cart, place an order. It never sells more than it has, never charges a price the customer did not see, and never turns a retry into a second order.
+
+![The catalog](docs/images/catalog.webp)
+
+| Cart | Order |
+| --- | --- |
+| ![The cart](docs/images/cart.webp) | ![The order page](docs/images/order.webp) |
 
 - **Frontend:** Angular 22 (standalone components, signals)
 - **Backend:** Express 5, TypeScript
@@ -18,6 +26,52 @@ docker compose up --build
 Open <http://localhost:8080>. The database is created, migrated and filled with demo products on the first start.
 
 Stop with `docker compose down`, or `docker compose down -v` to delete the data as well.
+
+### Watch 50 customers fight over 2 headphones
+
+With the application running, in a second terminal:
+
+```bash
+docker compose exec api node dist/demo/rush.js
+```
+
+```
+Studio Headphones: 2 in stock.
+50 customers order one each at the same moment...
+
+  2 got an order
+  48 were told it is sold out
+  0 saw any other error
+  0 left in stock, after 138 ms
+
+Cancelled those orders again: 2 back in stock.
+Nothing was oversold.
+```
+
+## How an order is placed
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as API
+    participant D as PostgreSQL
+    B->>A: POST /api/orders<br/>product ids, quantities, total on screen, Idempotency-Key
+    A->>D: BEGIN, lock the key
+    alt an order with this key exists
+        A-->>B: 200, the original order
+    else first time
+        A->>D: SELECT products FOR UPDATE, in id order
+        Note over A,D: Buyers of the same product wait here
+        A->>A: Check stock, calculate prices, compare the total
+        alt sold out or price changed
+            A->>D: ROLLBACK
+            A-->>B: 409, what changed
+        else all good
+            A->>D: Insert order and items, take stock, COMMIT
+            A-->>B: 201, the order
+        end
+    end
+```
 
 ## Develop
 
@@ -55,6 +109,17 @@ cd ../frontend
 npm test -- --watch=false
 ```
 
+The browser tests start their own copy of the shop in Docker and remove it afterwards:
+
+```bash
+cd e2e
+npm ci
+npx playwright install chromium
+npm test
+```
+
+GitHub Actions runs all of this on every push.
+
 The integration tests run against a real PostgreSQL, because row locks and constraints are what they are there to prove. They create and wipe the database in `TEST_DATABASE_URL`, and refuse to run unless its name ends in `_test`.
 
 ## Structure
@@ -67,11 +132,13 @@ backend/
     pricing/                   the only place where totals are calculated
     db/                        pool, transactions, migrations, seed
     http/                      errors, validation
+    demo/                      the 50 customers from above
   test/              API and concurrency tests against PostgreSQL
 frontend/src/app/
   core/              API client, cart store
   features/          catalog, cart, checkout, order
   shared/            small reusable pieces
+e2e/                 browser tests of the whole application
 docs/API.md          the API contract
 ```
 
@@ -82,7 +149,7 @@ docs/API.md          the API contract
 | Catalog, cart, quantities, totals, orders | `frontend/src/app/features`, `backend/src/products`, `cart`, `orders` |
 | Inventory and no overselling | stock is checked under a row lock, and `CHECK (stock >= 0)` backs it up |
 | Order statuses | `PENDING → CONFIRMED → SHIPPED → DELIVERED`, or `CANCELLED` before shipping, which returns the stock |
-| Concurrent purchases | `backend/test/integration` runs parallel buyers against the last units |
+| Concurrent purchases | the demo above, and `backend/test/integration/concurrency.test.ts` |
 | Transactions | an order, its items and the stock change are saved together or not at all (`rollback.test.ts` makes single writes fail to prove it) |
 | Server-side prices | the client sends product ids and quantities only |
 
@@ -94,7 +161,7 @@ docs/API.md          the API contract
 
 **The customer pays the total they saw.** The client sends the total it displayed. The server never uses it for pricing, but refuses the order with `PRICE_CHANGED` if it differs from the real one.
 
-**Retries are safe.** A checkout keeps one `Idempotency-Key` until an order exists, even if the customer reloads the page or edits the form. If the response to an order is lost, trying again returns that order. If the details were changed in between, the customer is shown the order that already exists. Neither case creates a second one.
+**Retries are safe.** A checkout keeps one `Idempotency-Key` until an order exists, even if the customer reloads the page or edits the form. If the response to an order is lost, trying again returns that order. If the details were changed in between, the customer is shown the order that already exists. Neither case creates a second one, and `e2e/tests/checkout-problems.spec.ts` proves it in a real browser.
 
 **Money is integer cents** in the database, the API and the UI. Order items keep a copy of the name and price, so later catalog changes do not alter past orders.
 
