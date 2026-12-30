@@ -1,0 +1,54 @@
+# For hosting with Coolify (https://coolify.io). To run the shop locally, use docker-compose.yml.
+#
+# Differences from the local file:
+# - No published ports. Only Coolify's proxy reaches `web`, and nothing outside reaches the database.
+# - Coolify generates SERVICE_PASSWORD_POSTGRES once and keeps it, so there is no password to set.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: shop
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://shop:${SERVICE_PASSWORD_POSTGRES}@db:5432/shop
+      PORT: 3000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SHIPPING_FLAT_CENTS: ${SHIPPING_FLAT_CENTS:-500}
+      FREE_SHIPPING_THRESHOLD_CENTS: ${FREE_SHIPPING_THRESHOLD_CENTS:-10000}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # The only service that gets a domain in Coolify. It serves the shop and passes /api to `api`.
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  db-data:
