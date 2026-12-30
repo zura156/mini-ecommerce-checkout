@@ -1,0 +1,9 @@
+# Only what the image needs. Everything else, including any .env file, stays out.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src
+!migrations
+src/**/*.test.ts
