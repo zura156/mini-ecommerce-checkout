@@ -13,6 +13,7 @@
     "db:migrate": "tsx --env-file=../.env src/db/cli.ts migrate",
     "db:seed": "tsx --env-file=../.env src/db/cli.ts seed",
     "db:setup": "npm run db:migrate && npm run db:seed",
+    "demo:rush": "tsx src/demo/rush.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
